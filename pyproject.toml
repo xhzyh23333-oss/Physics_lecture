@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "physics-video-pipeline"
+version = "0.1.0"
+description = "中国高中物理人教版解题范式视频生产流水线"
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.12",
+    "pyyaml>=6.0",
+    "rich>=13.0",
+    "pdfplumber>=0.11",
+    "playwright>=1.44",
+    "beautifulsoup4>=4.12",
+    "edge-tts>=6.1",
+    "manim>=0.18",
+    "manim-physics>=0.4",
+    "pytest>=8.0",
+]
+
+[project.scripts]
+physics = "scripts.physics:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
