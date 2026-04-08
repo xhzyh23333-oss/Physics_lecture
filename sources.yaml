@@ -1,0 +1,35 @@
+# 习题抓取来源配置
+# physics scrape 读取此文件确定抓取目标
+
+sources:
+  - id: local_pdf
+    type: pdf
+    enabled: true
+    description: "人教版必修1教材 PDF（本地文件）"
+    path: "resources/人教版必修1.pdf"
+    chapters:
+      - name: "第一章 运动学"
+        pages: [1, 60]
+      - name: "第二章 力学基础"
+        pages: [61, 120]
+    notes: "将教材 PDF 放入 resources/ 目录后启用"
+
+  - id: local_exercises
+    type: directory
+    enabled: true
+    description: "本地手动整理的补充题目（Markdown格式）"
+    path: "resources/exercises/"
+    format: markdown
+
+  - id: web_jyeoo
+    type: web
+    enabled: false
+    description: "精英教育题库网站（需评估版权风险后再启用）"
+    base_url: "https://www.jyeoo.com/physics"
+    notes: "启用前请确认版权合规性"
+
+# 抓取输出目录（不进 Git）
+output_dir: "raw/"
+
+# Claude 评选输出目录（进 Git）
+candidates_dir: "candidates/"
