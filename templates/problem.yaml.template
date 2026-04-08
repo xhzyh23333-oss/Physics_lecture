@@ -1,0 +1,25 @@
+id: "CHAPTER-NNN"                    # 例: 必修1-001
+chapter: "第X章 XXX"
+topic: "知识点 — 题型"
+difficulty: 3                        # 1-5 星
+textbook_ref: "人教版必修X P__ 例题__"
+problem_text: |
+  （在此粘贴题目原文）
+solution_steps:
+  - step: "审题：圈出关键信息"
+    content: |
+      已知：
+      求：
+  - step: "建立物理模型"
+    content: ""
+  - step: "列方程求解"
+    content: ""
+  - step: "验算"
+    content: ""
+key_formula: []                      # 例: ["v = v₀ + at"]
+key_points: []                       # 例: ["追及问题", "位移相等条件"]
+status: pending                      # pending/scripted/edited/animated/rendered/voiced/composed/published
+created_at: "YYYY-MM-DD"
+published_at: null
+bilibili_bvid: null
+douyin_vid: null
