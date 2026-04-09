@@ -63,3 +63,50 @@ def test_publish_stub():
 def test_pipeline_stub():
     result = runner.invoke(app, ["pipeline", "--help"])
     assert result.exit_code == 0
+
+
+import os
+import tempfile
+from pathlib import Path
+
+
+def test_scrape_directory_source(tmp_path):
+    """scrape 命令处理 directory 类型来源，应在 raw/ 目录生成 JSON 文件。"""
+    import yaml
+    # 创建测试题目文件
+    ex_dir = tmp_path / "exercises"
+    ex_dir.mkdir()
+    (ex_dir / "p1.md").write_text("# 追及问题\n摩托车从静止出发...", encoding="utf-8")
+
+    # 创建测试 sources.yaml
+    sources_cfg = {
+        "sources": [{
+            "id": "test_dir",
+            "type": "directory",
+            "enabled": True,
+            "description": "test",
+            "path": str(ex_dir),
+        }],
+        "output_dir": str(tmp_path / "raw") + "/",
+        "candidates_dir": str(tmp_path / "candidates") + "/",
+    }
+    sources_file = tmp_path / "sources.yaml"
+    sources_file.write_text(yaml.dump(sources_cfg, allow_unicode=True))
+
+    result = runner.invoke(app, [
+        "scrape",
+        "--sources-file", str(sources_file),
+        "--output-dir", str(tmp_path / "raw"),
+    ])
+    assert result.exit_code == 0
+    json_files = list((tmp_path / "raw").rglob("*.json"))
+    assert len(json_files) == 1
+
+
+def test_scrape_invalid_sources_file():
+    """sources-file 不存在时应以非零退出码退出。"""
+    result = runner.invoke(app, [
+        "scrape",
+        "--sources-file", "nonexistent_sources.yaml",
+    ])
+    assert result.exit_code != 0
