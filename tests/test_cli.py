@@ -110,3 +110,35 @@ def test_scrape_invalid_sources_file():
         "--sources-file", "nonexistent_sources.yaml",
     ])
     assert result.exit_code != 0
+
+
+def test_curate_missing_raw_dir():
+    """curate 传入不存在的 raw-dir 时应以非零退出。"""
+    result = runner.invoke(app, [
+        "curate",
+        "--chapter", "第一章-运动学",
+        "--raw-dir", "/nonexistent/raw/第一章-运动学",
+        "--output-file", "/tmp/candidates.yaml",
+        "--dry-run",
+    ])
+    assert result.exit_code != 0
+
+
+def test_curate_dry_run_no_api_call(tmp_path):
+    """curate --dry-run 应打印找到的题目数量，不调用 Claude API。"""
+    import json
+    raw_dir = tmp_path / "raw" / "第一章-运动学"
+    raw_dir.mkdir(parents=True)
+    (raw_dir / "0000.json").write_text(
+        json.dumps({"raw_text": "题目1", "chapter": "第一章", "source_id": "s", "scraped_at": "2026-04-09T10:00:00"}),
+        encoding="utf-8",
+    )
+    result = runner.invoke(app, [
+        "curate",
+        "--chapter", "第一章 运动学",
+        "--raw-dir", str(raw_dir),
+        "--output-file", str(tmp_path / "candidates.yaml"),
+        "--dry-run",
+    ])
+    assert result.exit_code == 0
+    assert "1" in result.output  # 找到1道题
