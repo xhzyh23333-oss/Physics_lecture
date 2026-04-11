@@ -34,18 +34,18 @@
   (1)         (2)         (3)         (4)         (5)           (6)             (7)        (8)       (9)          (10)
 ```
 
-| 阶段 | 命令 | 输入 | 输出文件 | 人工干预点 |
-|------|------|------|----------|-----------|
-| 1. 资料抓取 | `physics scrape` | 来源配置（URL/PDF路径） | `raw/`下的原始题目文件 | 配置抓取来源 |
-| 2. 习题评选 | `physics curate` | `raw/` 原始题目 | `candidates.yaml`（候选列表+评分+理由） | 审核 Claude 评选结果，决定入库哪些 |
-| 3. 题库录入 | `physics new-problem` | `candidates.yaml` 选中项 | `problem.yaml` | 确认元数据、补充解题步骤 |
-| 4. 文案生成 | `physics gen-script` | `problem.yaml` | `script.md` | 审核初稿 |
-| 5. 文案编辑 | `physics edit-script` | `script.md` | `script.md`（更新） | Claude 终端输出 before/after diff，确认后覆盖 |
-| 6. Manim代码生成 | `physics gen-manim` | `script.md` | `animation.py` | 审核/调整动画逻辑 |
-| 7. 动画渲染 | `physics render` | `animation.py` | `animation.mp4` | 预览画面效果 |
-| 8. TTS配音 | `physics gen-voice` | `script.md` | `voice.mp3` + `voice.srt` | 试听音频 |
-| 9. 视频合成 | `physics compose` | `animation.mp4` + `voice.mp3` | `final.mp4` | 最终预览 |
-| 10. 多平台发布 | `physics publish` | `final.mp4` + metadata | `publish_log.yaml` | 确认发布 |
+| 阶段 | 命令 | 输入 | 输出文件 | 人工干预点 | 状态 |
+|------|------|------|----------|-----------|------|
+| 1. 资料抓取 | `physics scrape` | 来源配置（URL/PDF路径） | `raw/`下的原始题目文件 | 配置抓取来源 | ✅ 已完成 |
+| 2. 习题评选 | `physics curate` | `raw/` 原始题目 | `candidates.yaml`（候选列表+评分+理由） | 审核 Claude 评选结果，决定入库哪些 | ✅ 已完成 |
+| 3. 题库录入 | `physics new-problem` | `candidates.yaml` 选中项 | `problem.yaml` | 确认元数据、补充解题步骤 | ✅ 已完成 |
+| 4. 文案生成 | `physics gen-script` | `problem.yaml` | `script.md` | 审核初稿 | 🔲 Plan 3 |
+| 5. 文案编辑 | `physics edit-script` | `script.md` | `script.md`（更新） | Claude 终端输出 before/after diff，确认后覆盖 | 🔲 Plan 3 |
+| 6. Manim代码生成 | `physics gen-manim` | `script.md` | `animation.py` | 审核/调整动画逻辑 | 🔲 Plan 3 |
+| 7. 动画渲染 | `physics render` | `animation.py` | `animation.mp4` | 预览画面效果 | 🔲 Plan 3 |
+| 8. TTS配音 | `physics gen-voice` | `script.md` | `voice.mp3` + `voice.srt` | 试听音频 | 🔲 Plan 3 |
+| 9. 视频合成 | `physics compose` | `animation.mp4` + `voice.mp3` | `final.mp4` | 最终预览 | 🔲 Plan 3 |
+| 10. 多平台发布 | `physics publish` | `final.mp4` + metadata | `publish_log.yaml` | 确认发布 | 🔲 Plan 4 |
 
 **全流程批量命令：**
 ```bash

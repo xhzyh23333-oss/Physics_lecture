@@ -2,22 +2,36 @@
 # physics scrape 读取此文件确定抓取目标
 
 sources:
-  - id: local_pdf
+  - id: local_text_book_physics_pdf
     type: pdf
-    enabled: true
-    description: "人教版必修1教材 PDF（本地文件）"
-    path: "resources/人教版必修1.pdf"
+    enabled: false                          # 本地 PDF 放入 resources/ 后改为 true
+    description: "人教版高中物理必修第一册教材 PDF（本地文件）"
+    path: "resources/人教版高中物理必修第一册.pdf"
     chapters:
       - name: "第一章 运动学"
         pages: [1, 60]
-      - name: "第二章 力学基础"
-        pages: [61, 120]
-    notes: "将教材 PDF 放入 resources/ 目录后启用"
+      - name: "第二章 相互作用——力"
+        pages: [61, 110]
+      - name: "第三章 运动和力的关系"
+        pages: [111, 160]
+      - name: "第四章 机械能守恒定律"
+        pages: [161, 220]
+    notes: "将教材 PDF 放入 resources/ 目录后将 enabled 改为 true"
+
+  - id: local_standards_for_physics_pdf
+    type: pdf
+    enabled: false                          # 本地 PDF 放入 resources/ 后改为 true
+    description: "普通高中物理课程标准 PDF（本地文件）"
+    path: "resources/普通高中物理课程标准.pdf"
+    chapters:
+      - name: "必修课程标准"
+        pages: [1, 80]
+    notes: "将课程标准 PDF 放入 resources/ 目录后将 enabled 改为 true"
 
   - id: local_exercises
     type: directory
     enabled: true
-    description: "本地手动整理的补充题目（Markdown格式）"
+    description: "第一章 运动学"           # scrape 时作为 chapter 名称
     path: "resources/exercises/"
     format: markdown
 
