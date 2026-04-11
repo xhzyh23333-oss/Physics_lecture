@@ -235,3 +235,45 @@ def test_edit_script_updates_file(tmp_path):
     assert result.exit_code == 0
     content = (script_dir / "script.md").read_text(encoding="utf-8")
     assert content == refined
+
+
+def test_gen_voice_missing_script(tmp_path):
+    """gen-voice 找不到 script.md 时应以非零退出。"""
+    result = runner.invoke(app, [
+        "gen-voice",
+        "--id", "必修1-001",
+        "--output-dir", str(tmp_path / "output"),
+    ])
+    assert result.exit_code != 0
+
+
+def test_gen_voice_creates_mp3_and_srt(tmp_path):
+    """gen-voice 应生成 voice.mp3 和 voice.srt。"""
+    from unittest.mock import MagicMock, patch
+
+    script_dir = tmp_path / "output" / "必修1-001"
+    script_dir.mkdir(parents=True)
+    (script_dir / "script.md").write_text(
+        "---\nproblem_id: 必修1-001\n---\n\n这是测试文案。", encoding="utf-8"
+    )
+
+    async def mock_stream():
+        yield {"type": "audio", "data": b"mp3bytes"}
+        yield {"type": "WordBoundary", "offset": 0, "duration": 100000, "text": "这是"}
+
+    mock_communicate = MagicMock()
+    mock_communicate.stream = mock_stream
+    mock_submaker = MagicMock()
+    mock_submaker.get_srt.return_value = "1\n00:00:00,000 --> 00:00:00,100\n这是\n\n"
+
+    with patch("edge_tts.Communicate", return_value=mock_communicate), \
+         patch("edge_tts.SubMaker", return_value=mock_submaker):
+        result = runner.invoke(app, [
+            "gen-voice",
+            "--id", "必修1-001",
+            "--output-dir", str(tmp_path / "output"),
+        ])
+
+    assert result.exit_code == 0
+    assert (script_dir / "voice.mp3").exists()
+    assert (script_dir / "voice.srt").exists()
