@@ -328,3 +328,81 @@ def test_gen_manim_creates_animation_py(tmp_path):
 
     assert result.exit_code == 0
     assert (script_dir / "animation.py").exists()
+
+
+def test_render_missing_animation_py(tmp_path):
+    """render 找不到 animation.py 时应以非零退出。"""
+    result = runner.invoke(app, [
+        "render",
+        "--id", "必修1-001",
+        "--output-dir", str(tmp_path / "output"),
+    ])
+    assert result.exit_code != 0
+
+
+def test_render_manim_not_found(tmp_path):
+    """render 找不到 manim 可执行文件时应报友好错误。"""
+    from unittest.mock import patch
+
+    anim_dir = tmp_path / "output" / "必修1-001"
+    anim_dir.mkdir(parents=True)
+    (anim_dir / "animation.py").write_text("# placeholder", encoding="utf-8")
+
+    with patch("shutil.which", return_value=None):
+        result = runner.invoke(app, [
+            "render",
+            "--id", "必修1-001",
+            "--output-dir", str(tmp_path / "output"),
+        ])
+
+    assert result.exit_code != 0
+    assert "manim" in result.output.lower()
+
+
+def test_compose_missing_video(tmp_path):
+    """compose 找不到 animation.mp4 时应以非零退出。"""
+    # 只有 voice.mp3，没有 animation.mp4
+    out_dir = tmp_path / "output" / "必修1-001"
+    out_dir.mkdir(parents=True)
+    (out_dir / "voice.mp3").write_bytes(b"fake")
+
+    result = runner.invoke(app, [
+        "compose",
+        "--id", "必修1-001",
+        "--output-dir", str(tmp_path / "output"),
+    ])
+    assert result.exit_code != 0
+
+
+def test_compose_missing_audio(tmp_path):
+    """compose 找不到 voice.mp3 时应以非零退出。"""
+    out_dir = tmp_path / "output" / "必修1-001"
+    out_dir.mkdir(parents=True)
+    (out_dir / "animation.mp4").write_bytes(b"fake")
+
+    result = runner.invoke(app, [
+        "compose",
+        "--id", "必修1-001",
+        "--output-dir", str(tmp_path / "output"),
+    ])
+    assert result.exit_code != 0
+
+
+def test_compose_ffmpeg_not_found(tmp_path):
+    """compose 找不到 ffmpeg 时应报友好错误。"""
+    from unittest.mock import patch
+
+    out_dir = tmp_path / "output" / "必修1-001"
+    out_dir.mkdir(parents=True)
+    (out_dir / "animation.mp4").write_bytes(b"fake")
+    (out_dir / "voice.mp3").write_bytes(b"fake")
+
+    with patch("shutil.which", return_value=None):
+        result = runner.invoke(app, [
+            "compose",
+            "--id", "必修1-001",
+            "--output-dir", str(tmp_path / "output"),
+        ])
+
+    assert result.exit_code != 0
+    assert "ffmpeg" in result.output.lower()
