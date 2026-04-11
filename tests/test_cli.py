@@ -277,3 +277,54 @@ def test_gen_voice_creates_mp3_and_srt(tmp_path):
     assert result.exit_code == 0
     assert (script_dir / "voice.mp3").exists()
     assert (script_dir / "voice.srt").exists()
+
+
+def test_gen_manim_missing_script(tmp_path):
+    """gen-manim 找不到 script.md 时应以非零退出。"""
+    result = runner.invoke(app, [
+        "gen-manim",
+        "--id", "必修1-001",
+        "--output-dir", str(tmp_path / "output"),
+        "--api-key", "fake",
+    ])
+    assert result.exit_code != 0
+
+
+def test_gen_manim_creates_animation_py(tmp_path):
+    """gen-manim 应在 output/<id>/ 生成 animation.py。"""
+    import yaml
+    from unittest.mock import MagicMock, patch
+
+    # 准备 script.md
+    script_dir = tmp_path / "output" / "必修1-001"
+    script_dir.mkdir(parents=True)
+    (script_dir / "script.md").write_text("## 开场\n测试文案", encoding="utf-8")
+
+    # 准备 problem.yaml
+    problems_dir = tmp_path / "problems" / "必修1" / "第一章-运动学"
+    problems_dir.mkdir(parents=True)
+    problem = {
+        "id": "必修1-001", "topic": "追及", "key_formula": [],
+        "status": "scripted", "chapter": "第一章 运动学",
+    }
+    (problems_dir / "必修1-001.yaml").write_text(
+        yaml.dump(problem, allow_unicode=True), encoding="utf-8"
+    )
+
+    mock_code = "class ProblemScene(PhysicsScene):\n    def construct(self):\n        pass"
+    mock_msg = MagicMock()
+    mock_msg.content = [MagicMock(text=mock_code)]
+    mock_client = MagicMock()
+    mock_client.messages.create.return_value = mock_msg
+
+    with patch("anthropic.Anthropic", return_value=mock_client):
+        result = runner.invoke(app, [
+            "gen-manim",
+            "--id", "必修1-001",
+            "--output-dir", str(tmp_path / "output"),
+            "--problems-dir", str(tmp_path / "problems"),
+            "--api-key", "fake-key",
+        ])
+
+    assert result.exit_code == 0
+    assert (script_dir / "animation.py").exists()
