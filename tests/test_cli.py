@@ -192,3 +192,46 @@ def test_gen_script_creates_script_md(tmp_path):
     script_file = tmp_path / "output" / "必修1-001" / "script.md"
     assert script_file.exists()
     assert "开场" in script_file.read_text(encoding="utf-8")
+
+
+def test_edit_script_missing_script_file(tmp_path):
+    """edit-script 找不到 script.md 时应以非零退出。"""
+    result = runner.invoke(app, [
+        "edit-script",
+        "--id", "必修1-001",
+        "--output-dir", str(tmp_path / "output"),
+        "--instructions", "加强总结",
+        "--auto-approve",
+        "--api-key", "fake-key",
+    ])
+    assert result.exit_code != 0
+
+
+def test_edit_script_updates_file(tmp_path):
+    """edit-script --auto-approve 应用 Claude 修改覆盖 script.md。"""
+    from unittest.mock import MagicMock, patch
+
+    script_dir = tmp_path / "output" / "必修1-001"
+    script_dir.mkdir(parents=True)
+    original = "## 开场\n原始内容"
+    (script_dir / "script.md").write_text(original, encoding="utf-8")
+
+    refined = "## 开场\n润色后内容"
+    mock_msg = MagicMock()
+    mock_msg.content = [MagicMock(text=refined)]
+    mock_client = MagicMock()
+    mock_client.messages.create.return_value = mock_msg
+
+    with patch("anthropic.Anthropic", return_value=mock_client):
+        result = runner.invoke(app, [
+            "edit-script",
+            "--id", "必修1-001",
+            "--output-dir", str(tmp_path / "output"),
+            "--instructions", "加强总结部分",
+            "--auto-approve",
+            "--api-key", "fake-key",
+        ])
+
+    assert result.exit_code == 0
+    content = (script_dir / "script.md").read_text(encoding="utf-8")
+    assert content == refined
