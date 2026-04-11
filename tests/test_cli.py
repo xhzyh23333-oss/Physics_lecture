@@ -142,3 +142,53 @@ def test_curate_dry_run_no_api_call(tmp_path):
     ])
     assert result.exit_code == 0
     assert "1" in result.output  # 找到1道题
+
+
+def test_gen_script_missing_problem(tmp_path):
+    """gen-script 找不到 problem.yaml 时应以非零退出。"""
+    result = runner.invoke(app, [
+        "gen-script",
+        "--id", "必修1-999",
+        "--problems-dir", str(tmp_path / "problems"),
+    ])
+    assert result.exit_code != 0
+
+
+def test_gen_script_creates_script_md(tmp_path):
+    """gen-script 调用成功时应在 output/<id>/ 生成 script.md。"""
+    import yaml
+    from unittest.mock import MagicMock, patch
+
+    # 准备 problem.yaml
+    problems_dir = tmp_path / "problems" / "必修1" / "第一章-运动学"
+    problems_dir.mkdir(parents=True)
+    problem = {
+        "id": "必修1-001", "chapter": "第一章 运动学", "topic": "追及",
+        "difficulty": 3, "problem_text": "测试题目", "solution_steps": [],
+        "key_formula": [], "key_points": [], "status": "pending",
+        "created_at": "2026-04-11", "published_at": None,
+        "bilibili_bvid": None, "douyin_vid": None,
+    }
+    (problems_dir / "必修1-001.yaml").write_text(
+        yaml.dump(problem, allow_unicode=True), encoding="utf-8"
+    )
+
+    mock_script = "---\nproblem_id: 必修1-001\n---\n\n## 开场\n测试文案"
+    mock_msg = MagicMock()
+    mock_msg.content = [MagicMock(text=mock_script)]
+    mock_client = MagicMock()
+    mock_client.messages.create.return_value = mock_msg
+
+    with patch("anthropic.Anthropic", return_value=mock_client):
+        result = runner.invoke(app, [
+            "gen-script",
+            "--id", "必修1-001",
+            "--problems-dir", str(tmp_path / "problems"),
+            "--output-dir", str(tmp_path / "output"),
+            "--api-key", "fake-key",
+        ])
+
+    assert result.exit_code == 0
+    script_file = tmp_path / "output" / "必修1-001" / "script.md"
+    assert script_file.exists()
+    assert "开场" in script_file.read_text(encoding="utf-8")
